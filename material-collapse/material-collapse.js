@@ -24,6 +24,7 @@
 		this.content = null;
 		this._openedSubscription = null;
 		this._resizeObserver = null;
+		this._layoutTimeout = null;
 	};
 	MaterialCollapse.prototype = {
 		'koDescendantsComplete': function(node) {
@@ -40,28 +41,34 @@
 				}
 			});
 
-			this._layout();
+			this._layout(false);
 			if (ko.isObservable(this.opened))
-				this._openedSubscription = this.opened.subscribe(() => this._layout());
+				this._openedSubscription = this.opened.subscribe(() => this._layout(true));
 		},
 		'dispose': function() {
+			clearTimeout(this._layoutTimeout);
 			this._openedSubscription?.dispose();
 			this._resizeObserver?.disconnect();
 		},
 
-		'_layout': function() {
+		'_layout': function(animate) {
+			//only the latest state may finish its transition
+			clearTimeout(this._layoutTimeout);
 			if (ko.unwrap(this.opened)) {
 				this.node.classList.remove(collapsedClass);
-				setTimeout(() => {
+				this._layoutTimeout = setTimeout(() => {
 					this._resizeObserver.observe(this.content);
-					setTimeout(() => this.node.classList.add(expandedClass), transitionDuration);
+					this._layoutTimeout = setTimeout(() => this.node.classList.add(expandedClass), transitionDuration);
 				});
 			}
 			else {
 				this.node.classList.remove(expandedClass);
 				this._resizeObserver.unobserve(this.content);
 				this._setMaxHeight(null);
-				setTimeout(() => this.node.classList.add(collapsedClass), transitionDuration);
+				if (animate)
+					this._layoutTimeout = setTimeout(() => this.node.classList.add(collapsedClass), transitionDuration);
+				else
+					this.node.classList.add(collapsedClass);
 			}
 		},
 		'_setMaxHeight': function(height) {
