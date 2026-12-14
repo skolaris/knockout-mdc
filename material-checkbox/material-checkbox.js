@@ -21,6 +21,7 @@
 
 	const MaterialCheckbox = function(params) {
 		this.checked = params.checked;
+		this.indeterminate = params.indeterminate;
 		this.clicked = params.clicked;
 		this.label = params.label;
 		this.hasLabel = params.label !== undefined;
@@ -30,6 +31,7 @@
 		//component lifetime
 		this.mdcCheckbox = null;
 		this.mdcFormField = null;
+		this._indeterminateSubscription = null;
 	};
 	MaterialCheckbox.prototype = {
 		'koDescendantsComplete': function(node) {
@@ -46,18 +48,31 @@
 			mdcTools.setMdcComponent(node, this.mdcFormField);
 
 			this.mdcFormField.input = this.mdcCheckbox;
+
+			this._syncIndeterminate();
+			if (ko.isObservable(this.indeterminate))
+				this._indeterminateSubscription = this.indeterminate.subscribe(() => this._syncIndeterminate());
 		},
 		'dispose': function() {
+			this._indeterminateSubscription?.dispose();
 			this.mdcFormField?.destroy();
 			this.mdcCheckbox?.destroy();
 		},
 
 		'onClicked': function(vm, event) {
 			setTimeout(() => {
+				//the browser clears the indeterminate state on click, but the model may keep it
+				this._syncIndeterminate();
 				if (this.clicked)
 					this.clicked(this.checked, event);
 			});
 			return true;
+		},
+
+		//the indeterminate state is a property of the native control only, it cannot be set by an attribute binding
+		'_syncIndeterminate': function() {
+			if (this.mdcCheckbox)
+				this.mdcCheckbox.indeterminate = !!ko.unwrap(this.indeterminate);
 		}
 	};
 
