@@ -1,0 +1,39 @@
+{
+	"name": "@knockout-mdc/material-chip",
+	"description": "KnockoutJS adapters for mdc-evolution-chip-set and mdc-evolution-chip (filter chips) in form of components called material-chip-set and material-chip",
+	"version": "1.0.0",
+	"license": "MIT",
+	"keywords": [
+		"knockout",
+		"mdc",
+		"chip",
+		"chip-set",
+		"filter-chip",
+		"adapter",
+		"mdc-evolution-chip",
+		"mdc-evolution-chip-set"
+	],
+	"main": "material-chip.js",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/skolaris/knockout-mdc.git",
+		"directory": "material-chip"
+	},
+	"author": "Martin Klemsa",
+	"peerDependencies": {
+		"@knockout-mdc/mdc-tools": "^1.1.0",
+		"@material/chips": "^14.0.0",
+		"@skolaris/knockout-tools": "^1.2.0",
+		"knockout": "^3.5.2"
+	},
+	"scripts": {
+		"test": "echo \"Error: no test specified\" && exit 1"
+	},
+	"bugs": {
+		"url": "https://github.com/skolaris/knockout-mdc/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"homepage": "https://github.com/skolaris/knockout-mdc#readme"
+}
